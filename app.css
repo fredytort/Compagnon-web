@@ -1,0 +1,103 @@
+/* Compagnon : la page de l’appli et la liste des projets (les écrans d’un projet ont leur style dans src/productor/compagnon/src/style.js) */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #121212; }
+body { --fond: #f3efe6; --papier: #fffdf8; --encre: #1d1b17; --doux: #6e675c; --trait: #e0d8c8; --accent: #a8741a; --ok: #2f7d32;
+  --entete: #121212; --entete-txt: #f1dfae; --entete-doux: #b9ab8a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 15px; line-height: 1.4;
+  color: var(--encre); -webkit-tap-highlight-color: transparent; }
+body.ap-nuit { --fond: #000; --papier: #000903; --encre: #35c463; --doux: #1f8a40; --trait: #0b3317; --accent: #35c463; --ok: #35c463;
+  --entete: #000; --entete-txt: #35c463; --entete-doux: #1f8a40; }
+body.ap-nuit .ap-marque, body.ap-nuit .ap-h { font-family: ui-monospace, 'Roboto Mono', 'Droid Sans Mono', monospace; text-shadow: 0 0 6px rgba(53, 196, 99, .35); }
+#app { position: fixed; inset: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.ap-cache { display: none; }
+
+.ap-biblio { display: flex; flex-direction: column; height: 100%; background: var(--fond); }
+.ap-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--entete); color: var(--entete-txt); }
+.ap-marque { font-family: "Courier New", Courier, monospace; font-weight: 700; letter-spacing: .32em; font-size: 17px; }
+.ap-entete-sous { color: var(--entete-doux); font-size: 12.5px; margin-top: 2px; }
+.ap-btn-nuit { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--entete-doux); color: var(--entete-txt); font-size: 19px; }
+.ap-contenu { flex: 1; overflow-y: auto; padding: 18px 18px 40px; max-width: 760px; width: 100%; margin: 0 auto; }
+.ap-h { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); margin: 22px 2px 10px; }
+.ap-doux { color: var(--doux); font-size: 13px; }
+.ap-btn { min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--trait); background: var(--papier); font-weight: 600; }
+.ap-btn-fort { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+body.ap-nuit .ap-btn-fort { color: #000; }
+.ap-btn-petit { min-height: 38px; padding: 6px 12px; font-size: 13.5px; font-weight: 500; }
+.ap-importer { width: 100%; min-height: 54px; font-size: 16.5px; }
+.ap-projet { display: flex; align-items: center; gap: 10px; background: var(--papier); border: 1px solid var(--trait); border-radius: 12px; padding: 6px 10px 6px 6px; margin-bottom: 10px; }
+.ap-projet-ouvrir { flex: 1; text-align: left; padding: 10px 10px; border-radius: 8px; min-width: 0; }
+.ap-projet-ouvrir:active { background: var(--fond); }
+.ap-projet-titre { font-weight: 700; font-size: 17px; margin-bottom: 2px; }
+.ap-aide { margin-top: 26px; padding: 4px 14px 12px; border: 1px dashed var(--trait); border-radius: 12px; }
+.ap-aide ol { margin: 0 0 10px; padding-left: 20px; }
+.ap-aide li { margin: 6px 0; }
+.ap-erreur { background: #fbebeb; color: #8b1a1a; border: 1px solid #e8b4b4; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+body.ap-nuit .ap-erreur { background: #001a08; color: var(--encre); border-color: var(--trait); }
+.ap-pied { text-align: center; margin-top: 26px; }
+
+.ap-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); max-width: 90vw; background: #1d1b17; color: #f1dfae; padding: 11px 18px; border-radius: 12px; font-size: 14.5px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
+.ap-toast.visible { opacity: 1; transform: translate(-50%, 0); }
+.ap-modale { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 40; }
+.ap-modale-boite { background: var(--papier); color: var(--encre); border-radius: 14px; padding: 18px 18px 14px; max-width: 460px; width: 100%; }
+.ap-modale-titre { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+.ap-modale-boutons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+/* b0.2 : nom de l'appareil, changements pas encore envoyés */
+.ap-champ { width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--trait); background: var(--fond); color: var(--encre); padding: 0 12px; font: inherit; font-size: 16px; margin: 4px 0 10px; }
+.ap-a-envoyer { margin-top: 4px; font-size: 13px; font-weight: 600; color: #b45a00; }
+body.ap-nuit .ap-a-envoyer { color: var(--encre); }
+/* b0.3 : fenêtres de saisie et de choix (repérages) ; la boîte défile si la liste est longue */
+.ap-modale-boite { max-height: calc(100% - 20px); overflow-y: auto; }
+.ap-champ-l { display: block; }
+.ap-champ-l .ap-doux { display: block; margin-top: 6px; }
+.ap-choix { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 60vh; overflow-y: auto; }
+.ap-choix-option { width: 100%; text-align: left; font-weight: 500; }
+
+/* b0.7 : bouton « ? » et mode d'emploi dans l'appli */
+.ap-entete > div:first-child { flex: 1 1 auto; min-width: 0; }
+.ap-btn-aide { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--entete-doux); color: var(--entete-txt); font-size: 19px; font-weight: 700; flex: 0 0 auto; }
+.ap-me { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--fond); color: var(--encre);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.ap-me-tete { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--entete); color: var(--entete-txt); }
+.ap-me-retour { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--entete-doux); color: var(--entete-txt); font-size: 24px; line-height: 1; }
+.ap-me-titre { flex: 1 1 auto; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-me-fermer { padding: 8px 14px; border-radius: 99px; border: 1px solid var(--entete-doux); color: var(--entete-txt); }
+.ap-me-recherche { padding: 10px 14px; border-bottom: 1px solid var(--trait); background: var(--papier); }
+.ap-me-cherche { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--trait); background: var(--fond); color: var(--encre); }
+.ap-me-corps { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); }
+.ap-me-liste { overflow: auto; border-right: 1px solid var(--trait); padding: 6px 0; background: var(--papier); }
+.ap-me-liste button { display: block; width: 100%; text-align: left; padding: 11px 16px; border-left: 3px solid transparent; }
+.ap-me-liste button.actif { border-left-color: var(--accent); background: var(--fond); font-weight: 600; }
+.ap-me-t { display: block; }
+.ap-me-x { display: block; font-size: 12.5px; color: var(--doux); margin-top: 3px; }
+.ap-me-page { overflow: auto; padding: 18px 22px 60px; line-height: 1.5; }
+.ap-me-page h1 { font-size: 21px; margin: 0 0 12px; }
+.ap-me-page h3 { font-size: 16px; margin: 20px 0 6px; }
+.ap-me-page img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--trait); }
+.ap-me-page table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.ap-me-page td, .ap-me-page th { border: 1px solid var(--trait); padding: 5px 7px; vertical-align: top; }
+@media (max-width: 719px) {
+  .ap-me-corps { grid-template-columns: minmax(0, 1fr); }
+  .ap-me-page { display: none; }
+  .ap-me.ap-me-lecture .ap-me-liste { display: none; }
+  .ap-me.ap-me-lecture .ap-me-page { display: block; }
+}
+.ap-me.ap-me-nuit { --fond: #000; --papier: #000903; --encre: #35c463; --doux: #1f8a40; --trait: #0b3317; --accent: #35c463;
+  --entete: #000; --entete-txt: #35c463; --entete-doux: #1f8a40; }
+.ap-me-nuit .ap-me-page img { filter: grayscale(1) brightness(.45) sepia(1) hue-rotate(68deg) saturate(3.2); }
+/* b0.9 : l'appli web (iPhone, iPad) : installer, envoi prêt, PDF dans l'appli, nouvelle version */
+.ap-installer { margin: 0 0 16px; padding: 4px 14px 10px; border: 2px solid var(--accent); border-radius: 12px; background: var(--papier); }
+.ap-installer p { margin: 6px 0; }
+.ap-envoi-liste { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--doux); overflow-wrap: anywhere; }
+.ap-modale-boutons { flex-wrap: wrap; }
+.ap-lien-externe { overflow-wrap: anywhere; font-weight: 600; color: var(--accent); }
+.ap-maj { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 70; display: flex; align-items: center; gap: 12px;
+  width: max-content; max-width: calc(100vw - 24px); padding: 10px 12px 10px 16px; border-radius: 14px; background: #1d1b17; color: #f1dfae; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+.ap-maj .ap-btn { flex: 0 0 auto; }
+.ap-pdf { position: fixed; inset: 0; z-index: 65; display: flex; flex-direction: column; background: var(--fond);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.ap-pdf.ap-pdf-nuit { --fond: #000; --entete: #000; --entete-txt: #35c463; --entete-doux: #1f8a40; }
+.ap-pdf-tete { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--entete); color: var(--entete-txt); }
+.ap-pdf-titre { flex: 1 1 auto; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-pdf-fermer, .ap-pdf-partager { flex: 0 0 auto; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--entete-doux); color: var(--entete-txt); background: transparent; font: inherit; text-decoration: none; }
+.ap-pdf-cadre { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: #fff; }
